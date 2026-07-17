@@ -28,8 +28,6 @@ export default function AdminDashboard() {
   const [message, setMessage] = useState('')
   const [selectedFile, setSelectedFile] = useState(null)
   const [editingId, setEditingId] = useState(null)
-  const [qrValue, setQrValue] = useState('')
-  const qrRef = useRef(null)
   const qrPreviewRef = useRef(null)
   const navigate = useNavigate()
 
@@ -76,10 +74,12 @@ export default function AdminDashboard() {
     })
     setSelectedFile(null)
     setEditingId(null)
-    setQrValue('')
   }
 
-  const getVerificationUrl = (certificateId) => `${window.location.origin}/verify/${encodeURIComponent(certificateId)}`
+  const getVerificationUrl = (certificateId) => {
+    const appUrl = import.meta.env.VITE_APP_URL || window.location.origin
+    return `${appUrl.replace(/\/$/, '')}/verify/${encodeURIComponent(certificateId)}`
+  }
 
   const uploadQrCodeToStorage = async (certificateId) => {
     const svgElement = qrPreviewRef.current?.querySelector('svg')
@@ -177,7 +177,6 @@ export default function AdminDashboard() {
       certificate_file_url: item.certificate_file_url || '',
       qr_code_url: item.qr_code_url || '',
     })
-    setQrValue(getVerificationUrl(item.certificate_id))
   }
 
   const downloadQr = () => {
