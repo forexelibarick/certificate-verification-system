@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import universityLogo from '../assets/logo.png'
+import universityLogo from '../assets/logo.jpeg'
 
 export function UniversityMark({ className = '' }) {
   const [hasImageError, setHasImageError] = useState(false)
@@ -17,8 +17,4 @@ export function UniversityMark({ className = '' }) {
       onError={() => setHasImageError(true)}
     />
   )
-}
-
-export function GovernmentMark({ className = '' }) {
-  return <span className={`brand-mark brand-mark--government ${className}`} aria-label="Government of the United Republic of Tanzania">TZ</span>
 }

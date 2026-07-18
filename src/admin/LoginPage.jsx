@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase, supabaseConfigError } from '../services/supabaseClient'
-import { GovernmentMark, UniversityMark } from '../components/BrandMark'
+import { UniversityMark } from '../components/BrandMark'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -55,7 +55,7 @@ export default function LoginPage() {
       <div className="row justify-content-center">
         <div className="col-lg-5">
           <div className="card shadow border-0 rounded-4 p-4 admin-login-card">
-            <div className="admin-login-marks"><GovernmentMark /><UniversityMark /></div>
+            <div className="admin-login-marks"><UniversityMark /></div>
             <p className="eyebrow mb-2">University records system</p>
             <h2 className="fw-bold mb-2">Admin Login</h2>
             <p className="text-muted mb-4">Use your Supabase-authenticated admin account to manage certificates.</p>
