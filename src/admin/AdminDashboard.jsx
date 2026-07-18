@@ -199,9 +199,10 @@ export default function AdminDashboard() {
   )
 
   return (
-    <div className="container py-5">
+    <div className="container py-5 admin-dashboard">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
+          <p className="eyebrow mb-2">University records system</p>
           <h2 className="fw-bold mb-1">Admin Dashboard</h2>
           <p className="text-muted mb-0">Manage certificates, upload records, and track verification status.</p>
         </div>

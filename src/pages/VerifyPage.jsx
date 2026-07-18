@@ -1,126 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { FaCircleCheck, FaDownload, FaPrint, FaTriangleExclamation } from 'react-icons/fa6'
 import { supabase, supabaseConfigError } from '../services/supabaseClient'
+import { GovernmentMark, UniversityMark } from '../components/BrandMark'
+
+const DetailRow = ({ label, value }) => <tr><th>{label}</th><td>{value || '—'}</td></tr>
 
 export default function VerifyPage() {
   const { certificateId } = useParams()
   const [certificate, setCertificate] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    const loadCertificate = async () => {
-      if (!certificateId) {
-        setError('No certificate identifier was provided.')
-        setLoading(false)
-        return
-      }
-
-      if (!supabase) {
-        setError(supabaseConfigError)
-        setLoading(false)
-        return
-      }
-
-      const { data, error } = await supabase
-        .from('certificates')
-        .select('*')
-        .eq('certificate_id', certificateId)
-        .single()
-
-      if (error) {
-        setError('This certificate could not be verified.')
-        setLoading(false)
-        return
-      }
-
-      setCertificate(data)
-      setLoading(false)
-    }
-
-    loadCertificate()
-  }, [certificateId])
-
-  if (loading) {
-    return (
-      <div className="container py-5">
-        <div className="card shadow-sm p-4">
-          <p className="mb-0">Checking certificate details...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (error || !certificate) {
-    return (
-      <div className="container py-5">
-        <div className="card shadow-sm border-danger p-4">
-          <h2 className="text-danger">Verification failed</h2>
-          <p className="mb-0">The certificate ID provided could not be found in the system.</p>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-lg-8">
-          <div className="card shadow border-0 rounded-4 overflow-hidden">
-            <div className="bg-primary text-white p-4">
-              <h2 className="fw-bold mb-1">Certificate Verification</h2>
-              <p className="mb-0">Verified and authenticated by the university records system.</p>
-            </div>
-            <div className="card-body p-4">
-              <div className="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                  <p className="text-success fw-semibold mb-1">Verified</p>
-                  <h3 className="fw-bold">{certificate.student_name}</h3>
-                </div>
-                <span className="badge bg-success fs-6">Active</span>
-              </div>
-
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <p className="text-muted mb-1">Certificate ID</p>
-                  <p className="fw-semibold">{certificate.certificate_id}</p>
-                </div>
-                <div className="col-md-6">
-                  <p className="text-muted mb-1">University</p>
-                  <p className="fw-semibold">{certificate.university_name}</p>
-                </div>
-                <div className="col-md-6">
-                  <p className="text-muted mb-1">Programme</p>
-                  <p className="fw-semibold">{certificate.programme}</p>
-                </div>
-                <div className="col-md-6">
-                  <p className="text-muted mb-1">Award/Class</p>
-                  <p className="fw-semibold">{certificate.award_class}</p>
-                </div>
-                <div className="col-md-6">
-                  <p className="text-muted mb-1">Graduation Year</p>
-                  <p className="fw-semibold">{certificate.graduation_year}</p>
-                </div>
-                <div className="col-md-6">
-                  <p className="text-muted mb-1">Issue Date</p>
-                  <p className="fw-semibold">{certificate.issue_date}</p>
-                </div>
-              </div>
-
-              {certificate.certificate_file_url ? (
-                <div className="mt-4 d-flex gap-2 flex-wrap">
-                  <a className="btn btn-outline-primary" href={certificate.certificate_file_url} target="_blank" rel="noreferrer">
-                    View Certificate
-                  </a>
-                  <a className="btn btn-outline-secondary" href={certificate.certificate_file_url} download>
-                    Download Certificate
-                  </a>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+  useEffect(() => { const load = async () => { if (!certificateId) { setError('No certificate identifier was provided.'); setLoading(false); return } if (!supabase) { setError(supabaseConfigError); setLoading(false); return }; const { data, error: lookupError } = await supabase.from('certificates').select('*').eq('certificate_id', certificateId).single(); if (lookupError || !data) setError('This certificate could not be verified.'); else setCertificate(data); setLoading(false) }; load() }, [certificateId])
+  if (loading) return <section className="section-padding"><div className="container"><div className="verification-card loading-card">Checking official certificate details...</div></div></section>
+  if (error || !certificate) return <section className="section-padding"><div className="container"><div className="verification-card invalid-card"><div className="verification-card-header"><GovernmentMark /><UniversityMark /><p>University of Dar es Salaam</p></div><span className="status-badge status-badge--invalid"><FaTriangleExclamation /> INVALID</span><h1>Certificate not verified</h1><p>The certificate ID provided could not be found in the University records system.</p></div></div></section>
+  const isValid = !certificate.status || certificate.status.toLowerCase() === 'active' || certificate.status.toLowerCase() === 'verified'
+  return <section className="section-padding verification-page"><div className="container"><div className="verification-card"><div className="verification-card-header"><GovernmentMark /><UniversityMark /><div><p>UNIVERSITY OF DAR ES SALAAM</p><h1>Certificate Verification Result</h1></div></div><div className="verification-card-body"><div className="result-heading"><div><span className={`status-badge ${isValid ? 'status-badge--valid' : 'status-badge--invalid'}`}>{isValid ? <FaCircleCheck /> : <FaTriangleExclamation />}{isValid ? ' VERIFIED' : ' INVALID'}</span><h2>{certificate.student_name}</h2><p>Certificate ID: <strong>{certificate.certificate_id}</strong></p></div></div><div className="table-responsive"><table className="certificate-table"><tbody><DetailRow label="University" value={certificate.university_name || 'University of Dar es Salaam'} /><DetailRow label="Programme" value={certificate.programme} /><DetailRow label="Award / Class" value={certificate.award_class} /><DetailRow label="Graduation Year" value={certificate.graduation_year} /><DetailRow label="Issue Date" value={certificate.issue_date} /><DetailRow label="Record Status" value={certificate.status || 'Active'} /></tbody></table></div><div className="verification-actions">{certificate.certificate_file_url && <a className="btn btn-primary" href={certificate.certificate_file_url} download><FaDownload /> Download PDF</a>}<button className="btn btn-outline-primary" onClick={() => window.print()}><FaPrint /> Print</button></div></div></div></div></section>
 }
