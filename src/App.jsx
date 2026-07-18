@@ -14,7 +14,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/verify" element={<VerifyLookupPage />} />
-          <Route path="/verify/:certificate_id" element={<VerifyPage />} />
+          <Route path="/verify/:certificateId" element={<VerifyPage />} />
           <Route path="/admin/login" element={<LoginPage />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
         </Routes>

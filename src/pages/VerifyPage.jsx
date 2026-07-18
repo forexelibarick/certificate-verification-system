@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { supabase, supabaseConfigError } from '../services/supabaseClient'
 
 export default function VerifyPage() {
-  const { certificate_id: certificateId } = useParams()
+  const { certificateId } = useParams()
   const [certificate, setCertificate] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
